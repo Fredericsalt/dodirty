@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Naughty Nights – Kinky Truth or Dare</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>
+  :root {
+    --bg1: #0a0a0a;
+    --bg2: #121212;
+    --panel: #1b1b1b;
+    --muted: #b3b3b3;
+    --accent: #ff4466;
+    --good: #78ffa7;
+    --badge: #2a2a2a;
+  }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: -apple-system, system-ui, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    color: #fff;
+    background: radial-gradient(1200px 800px at 80% -10%, #2b2b2b 0%, #111 35%, #0a0a0a 60%, #000 100%);
+  }
+  .wrap {
+    min-height: 100%;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+  }
+  .card {
+    width: 100%;
+    max-width: 680px;
+    background: rgba(18,18,18,.85);
+    border: 1px solid #2a2a2a;
+    border-radius: 18px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.5);
+    overflow: hidden;
+  }
+  .head {
+    padding: 18px 18px 8px;
+  }
+  .title {
+    display: flex; align-items:center; gap: 10px;
+    font-weight: 900; letter-spacing: .2px; font-size: 22px;
+  }
+  .subtitle { color: var(--muted); font-size: 12px; margin-top: 4px;}
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 18px 0;
+  }
+  .controls .row { display:flex; gap:8px; align-items:center; }
+  select, button, input[type="number"] {
+    appearance: none; -webkit-appearance: none;
+    background: var(--panel); color: #fff; border: 1px solid #2f2f2f;
+    border-radius: 10px; padding: 10px 12px; font-size: 14px;
+  }
+  button.primary { background: var(--accent); border-color: #ff3459; font-weight: 700; }
+  button.ghost { background: transparent; border-color: #444; }
+  button:active { transform: translateY(1px); }
+  .badge { background: var(--badge); color:#ddd; font-size:11px; padding:6px 8px; border-radius:999px; border:1px solid #333; }
+  .pill { padding: 8px 10px; border-radius: 999px; background: var(--panel); border:1px solid #333; font-size: 12px;}
+  .content { padding: 16px 18px 20px; }
+  .prompt {
+    border: 1px solid #323232; background: linear-gradient(180deg, rgba(42,42,42,.5), rgba(22,22,22,.6));
+    border-radius: 16px; padding: 18px; font-size: 22px; font-weight: 800; line-height: 1.35;
+    min-height: 98px; display:flex; align-items:center;
+  }
+  .tags { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
+  .foot {
+    padding: 14px 18px 18px; color: var(--muted); font-size: 12px;
+  }
+  .row-space { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .hidden { display:none !important; }
+  .timer { font-variant-numeric: tabular-nums; }
+  .toolbar { display:flex; gap:8px; flex-wrap:wrap; }
+  .discreet { filter: blur(6px); }
+  .toggle { display:flex; align-items:center; gap:8px; }
+  .sr { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="head">
+      <div class="title">🔥 Naughty Nights <span class="badge">Truth or Dare</span></div>
+      <div class="subtitle">Voor instemmende volwassenen. Geen SM/pijn. Speels, ondeugend, grensverleggend.</div>
+    </div>
+
+    <div class="controls">
+      <div class="row">
+        <label class="sr" for="level">Niveau</label>
+        <select id="level">
+          <option>Spannend</option>
+          <option selected>Kinky</option>
+          <option>Ultra</option>
+        </select>
+        <span id="publicBadge" class="badge">Openbare spanning AAN</span>
+      </div>
+      <div class="row">
+        <button id="truthBtn" class="pill" aria-pressed="true">Truth</button>
+        <button id="dareBtn" class="pill">Dare</button>
+      </div>
+      <div class="row">
+        <button id="nextBtn" class="primary">Volgende 🔀</button>
+        <button id="copyBtn" class="ghost">Kopieer</button>
+        <button id="discreetBtn" class="ghost">Discreet modus</button>
+      </div>
+      <div class="row">
+        <label class="toggle">
+          <input id="allowPublic" type="checkbox" checked> Openbare spanning tonen
+        </label>
+        <label class="toggle">
+          <input id="hideUltra" type="checkbox"> Ultra verbergen
+        </label>
+        <label class="toggle">
+          Timer:
+          <select id="timerSet">
+            <option>15</option><option>30</option><option selected>60</option><option>120</option><option>180</option>
+          </select>s
+          <button id="timerStart" class="pill">Start</button>
+          <button id="timerStop" class="pill">Stop</button>
+          <span class="badge timer" id="timerBadge">60s</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="content">
+      <div id="prompt" class="prompt">Klik op “Volgende” om te starten.</div>
+      <div id="tags" class="tags"></div>
+    </div>
+
+    <div class="foot">
+      Bij overslaan → trek een kledingstuk uit of kies een mini-strafje. Spreek een safeword af en stop altijd bij een “nee”. Veel plezier! 💋
+    </div>
+  </div>
+</div>
+
+<script>
+// --- DATA (minimale versie met alle sets uit de eerdere app) ---
+const t = (text, tags=[]) => ({ text, tags });
+const SP_TR = [
+ t("Wat is de spannendste plek waar je ooit seks zou willen hebben?"),
+ t("Als je mij ergens in het geheim zou mogen aanraken in het openbaar, waar zou dat zijn?",["public"]),
+ t("Wat was de geilste droom die je ooit over mij had?"),
+ t("Wat zou je willen dat ik met je doe terwijl je geblinddoekt bent?"),
+ t("Heb je ooit gefantaseerd over iemand anders tijdens de seks?"),
+ t("Welke kleding van mij vind je het meest opwindend?"),
+ t("Zou je ooit een seksspeeltje met mij willen gebruiken? Welk type?"),
+ t("Waar op jouw lichaam zou je willen dat ik je vaker kus?"),
+ t("Wat zou je doen als we 24 uur alleen maar seks mochten hebben?"),
+ t("Wat vind je het spannendste aan mijn lichaam?"),
+ t("Heb je ooit gefantaseerd over een plaats waar we NU kunnen zijn?"),
+ t("Wat zou jij willen proberen wat we nog nooit gedaan hebben?"),
+ t("Heb je ooit aan een rollenspel gedacht? Welk personage zou jij zijn?"),
+ t("Als je een geheime knop op mijn lichaam kon ontdekken – waar zou hij zitten?"),
+ t("Wat zou je willen dat ik nu fluister in je oor?")
+];
+const SP_DR = [
+ t("Geef me 1 minuut een erotische massage... met je mond."),
+ t("Speel een striptease op een liedje naar keuze."),
+ t("Laat mij kiezen waar jij jezelf 30 seconden moet strelen, en ik kijk toe."),
+ t("Fluister een geheim verlangen in mijn oor – heel langzaam."),
+ t("Ga op je knieën en vertel wat je met me zou willen doen."),
+ t("Zet je telefoon op camera en neem een 10-seconden sexy video (alleen voor jullie)."),
+ t("Trek een kledingstuk uit... met je tanden."),
+ t("Gebruik iets uit de kamer als blinddoek en laat mij je kussen waar ik wil."),
+ t("Vertel me 3 dingen die je NU met me zou willen doen."),
+ t("Zet een timer op 2 minuten en geef me nonstop kusjes overal behalve op mijn lippen."),
+ t("Kruip over het bed alsof je me verleidt."),
+ t("Laat mij een ‘geheime zone’ aanwijzen die jij dan moet likken/strelen/kussen."),
+ t("Ga 1 minuut onder het laken... en doe wat je wilt met mij."),
+ t("Doe een rollenspel: je bent mijn privé masseur/massagetherapeut."),
+ t("Zeg 5 dingen die je met me wil doen vanavond... op fluistertoon.")
+];
+const K_TR = [
+ t("Wat is de geilste plek waar je jezelf ooit hebt bevredigd?"),
+ t("Wat zou je doen als je me alleen en naakt aantrof in een lift?",["public"]),
+ t("Heb je ooit porno gekeken en gedacht: ‘Dit wil ik écht proberen’?"),
+ t("Wat zou je NU doen als je wist dat niemand ons kon horen?"),
+ t("Noem drie dingen die je geil maken... maar die je nog nooit durfde te zeggen."),
+ t("Heb je ooit gedaan alsof je geen zin had, terwijl je wel wilde?"),
+ t("Als ik je één minuut vast zou binden, wat zou je willen dat ik met je deed?"),
+ t("Waar zou je het liefst likjes willen krijgen, heel traag?"),
+ t("Heb je ooit stiekem gefantaseerd over een ander koppel erbij?"),
+ t("Wat is het stoutste dat je ooit hebt gedaan op vakantie?",["public"]),
+ t("Wat wil je dat ik vanavond met je lichaam doe, in detail?"),
+ t("Welke ‘verboden plek’ op jouw lichaam wil je dat ik eens ontdek?"),
+ t("Heb je ooit in het geniep geflirt terwijl ik erbij was?",["public"]),
+ t("Stel je voor: ik word wakker met handboeien aan het bed… wat doe je?"),
+ t("Als je me mocht gebruiken als speeltje, wat zou je dan met me doen?"),
+ t("Zou je ooit seks in een zwembad, auto of bos willen proberen?",["public"]),
+ t("Wat is jouw ultieme ‘ik wil je NU nemen’-fantasie?"),
+ t("Heb je ooit iets van mij gedragen (ondergoed, shirt) tijdens een spannend moment?"),
+ t("Welke geur, smaak of materiaal maakt je opgewonden?"),
+ t("Wat zou je sexy vinden als ik fluisterend in je oor zeg?"),
+ t("Heb je ooit gedaan alsof je sliep om een ondeugend voordeel te krijgen?"),
+ t("Wat zou je doen als je 5 minuten onzichtbaar was… en ik net uit de douche kwam?"),
+ t("Op welke plek in deze kamer zou je het liefst ‘betrapt’ worden met mij?",["public"]),
+ t("Wat is jouw favoriete houding waar we nog niet genoeg gebruik van maken?"),
+ t("Stel ik zeg nu ‘ik ben van jou’ – wat doe je dan?"),
+ t("Welke lichaamsdelen zou je willen dat ik met mijn tong ontdek?"),
+ t("Wat zou je sexy vinden als ik het in het openbaar fluister?",["public"]),
+ t("Zou je liever bekeken worden… of kijken hoe ik iets stouts doe?",["public"]),
+ t("Wat is het spannendste scenario waarin je zou willen verrast worden?"),
+ t("Wat zou je NU van me willen... maar durf je eigenlijk niet te vragen?")
+];
+const K_DR = [
+ t("Streel jezelf 1 minuut terwijl ik alleen toekijk – geen geluid maken."),
+ t("Fluister in mijn oor hoe jij me vanavond zou willen nemen... met details."),
+ t("Ga op handen en knieën en zeg ‘gebruik me’ – op fluistertoon."),
+ t("Geef me een handjob of blowjob... 20 seconden, stop op mijn commando."),
+ t("Lik traag een ijsblokje af terwijl je me blijft aankijken."),
+ t("Doe alsof je me verleidt in een lift – maar zonder mij aan te raken.",["public"]),
+ t("Speel een orgasme na... overtuigend en luid."),
+ t("Gebruik een voorwerp uit de kamer om me te ‘striemen’... speels natuurlijk."),
+ t("Stop je hand in je ondergoed en vertel wat je voelt."),
+ t("Geef mij oraal, maar je mag alleen tong gebruiken – geen lippen."),
+ t("Duw me tegen de muur en neem kort het initiatief (krachtig maar speels).",["public"]),
+ t("Laat je ondergoed op de grond vallen... zonder iets te zeggen.",["public"]),
+ t("Kuis mijn oor, nek of teen sensueel met je tong."),
+ t("Selfie-video: 10 sec pikant (alleen voor ons)."),
+ t("Laat mij toekijken terwijl jij doet alsof je met mij ‘speelt’."),
+ t("Spreid je benen, hou oogcontact en vertel me hoe je genomen wil worden."),
+ t("Fluister mijn naam sensueel, vijf keer achter elkaar... elke keer intenser."),
+ t("Doe alsof je mijn seksspeeltje bent – vertel me hoe ik je moet gebruiken."),
+ t("Geef jezelf likjes... op plekken waar ik NU niet aan mag komen."),
+ t("Kietel jezelf op een plek die je opwindt – en beschrijf het effect."),
+ t("Doe je broek/ondergoed half af en zeg: ‘Denk je dat je dit aankan?’",["public"]),
+ t("Kruip naar me toe, lik mijn vingers en fluister wat je wil dat ze doen."),
+ t("Sta voor de spiegel, raak jezelf aan en zeg wat je het mooist vindt aan je lichaam.",["public"]),
+ t("Klem me tussen je benen en fluister: ‘Je komt hier niet weg…’"),
+ t("Schrijf met je vinger op mijn huid: wat wil je van mij?"),
+ t("Laat mij je tong gebruiken alsof het een speeltje is... zonder dat jij iets doet."),
+ t("Rollenspel: jij bent mijn geheime minnares voor één nacht.",["public"]),
+ t("Draag enkel een handdoek, laat hem vallen op mijn teken.",["public"]),
+ t("Hang boven me, laat me kiezen wat ik mag aanraken (1 plek)."),
+ t("Zeg vijf keer: ‘Ik wil dat je me neemt zoals...’ – elke keer anders.")
+];
+const U_TR = [
+ t("Als ik je zou vragen om NU commando’s van mij te volgen... zou je het doen?"),
+ t("Heb je ooit stiekem over jezelf gedacht als ‘seksueel uitdagend’ in het openbaar?",["public"]),
+ t("Wat zou je doen als ik je onder de tafel in een restaurant zachtjes begon aan te raken?",["public"]),
+ t("Heb je ooit getwijfeld om stiekem geen ondergoed te dragen op een publieke plek?",["public"]),
+ t("Welke plek in deze stad zou je NU willen gebruiken voor iets ondeugends?",["public"]),
+ t("Als je zou moeten masturberen op een verboden plek – waar zou je durven?",["public"]),
+ t("Wat zou je doen als ik zeg: ‘Kleed je uit en blijf wachten tot ik terugkom’?"),
+ t("Als jij de leiding zou nemen vanavond, hoe zou je me breken?"),
+ t("Wat is je favoriete fantasie met een spiegel, camera of andere ‘kijkers’ erbij?",["public"]),
+ t("Zou je ooit seks willen hebben op een plek waar anderen mogelijk zouden kunnen horen?",["public"]),
+ t("Welke zin zou ik nu moeten fluisteren om jou helemaal over te laten geven?"),
+ t("Wat is jouw verborgen plek op je lichaam waar je extra gevoelig bent?"),
+ t("Zou je liever zelf klaarkomen terwijl ik toekijk... of mij bevredigen zonder dat jij iets krijgt?"),
+ t("Wat zou je doen als ik je enkel een blinddoek geef en zeg ‘wacht naakt op bed’?"),
+ t("Als je me als ‘persoonlijk speeltje’ had voor 1 uur – wat zou je dan doen?"),
+ t("Wat is je stoutste herinnering aan een vakantieseks-situatie?",["public"]),
+ t("Welke rol zou jij het geilste vinden: verleidelijke onbekende of onderdanige partner?"),
+ t("Zou je opgewonden raken als ik je publiekelijk flirtend opdracht geef?",["public"]),
+ t("Wat zou je willen dat ik in je oor fluister terwijl we in een taxi zitten... en jij geen slipje aan hebt?",["public"]),
+ t("Heb je ooit gefantaseerd over video-opnames maken?"),
+ t("Wat is je favoriete fantasie met handen... vastgebonden of gestuurd?"),
+ t("Stel: we doen mee aan een geheime sekstape-wedstrijd – wat wil jij dat we filmen?"),
+ t("Zou je ooit een erotische boodschap in m’n voicemail willen inspreken?"),
+ t("Ben je ooit opgewonden geraakt waar dat totaal niet ‘hoorde’?",["public"]),
+ t("Zou je willen dat ik je opdrachten stuur terwijl je boodschappen doet?",["public"]),
+ t("Wat als ik je een erotisch bericht stuur terwijl jij in een drukke ruimte bent?",["public"]),
+ t("Wat is je ultieme ‘ik mag niks zeggen maar alles voelen’-moment?"),
+ t("Als ik je tong zou bevelen... wat zou je er dan mee doen?"),
+ t("Zou je liever sexy stemgeluiden horen... of live een strip zien?"),
+ t("Welke fantasie heb je nooit durven delen, zelfs niet met mij?")
+];
+const U_DR = [
+ t("Doe je slipje uit en geef het aan mij. Zonder iets te zeggen.",["public"]),
+ t("Fluister me in het oor wat je me NU zou willen laten doen... zo ruw of geil als je durft."),
+ t("Ga op het balkon (of voor een raam) en streel jezelf – zachtjes, zichtbaar tot nét niet.",["public"]),
+ t("Zet je telefoon op video, fluister een geheime erotische fantasie... stuur het alleen naar mij."),
+ t("Loop 5 minuten zonder ondergoed door de kamer... en laat me het toevallig ontdekken.",["public"]),
+ t("Schrijf met je tong een woord op mijn lichaam. Ik moet raden wat."),
+ t("Laat mij een plek kiezen op jouw lichaam. Die plek moet jij likken terwijl ik kijk."),
+ t("Laat een erotische audio-opname achter in mijn WhatsApp... fluisterend, opgewonden, spelend."),
+ t("Trek iets aan dat je opwindend vindt en ‘verleid’ me zonder een woord.",["public"]),
+ t("Geef me 2 minuten erotische kijk-show – jij speelt met jezelf, ik kijk (en hou me in)."),
+ t("Kruip naar me toe als ‘mijn geheime minnares’ – doe alsof we betrapt zouden kunnen worden.",["public"]),
+ t("Beweeg boven mij... net niet raak. Daag me uit om je te smeken."),
+ t("Ga op je knieën, lik langzaam mijn vingers – alsof ze je ultieme speeltje zijn."),
+ t("Schrijf ‘IK BEN VAN JOU’ op jezelf met lipstick of iets creatiefs."),
+ t("Doe alsof je klaarkomt – intens, luid, met passie. Laat me geloven dat het echt is."),
+ t("Open een willekeurige kamer in het hotel/huis en zeg: ‘Hier. Nu. Snel.’ (voor de spanning).",["public"]),
+ t("Zet een blinddoek op en laat me 1 minuut met jouw lichaam doen wat ik wil."),
+ t("Draag enkel een jas over je naakte lichaam. Vraag mij ergens mee naartoe.",["public"]),
+ t("Ga in de spiegel staan en beschrijf met geile taal wat je met je lichaam zou willen laten doen.",["public"]),
+ t("Zeg 3 keer luid op: ‘Ik wil dat je me neemt’ – elke keer met meer overgave."),
+ t("Speel ‘ik ben onschuldig’ en laat me bewijzen dat je dat niet bent."),
+ t("Ga onder de lakens en gebruik enkel je mond om mij op te winden."),
+ t("Daag me uit: zeg ‘Ik durf het niet…’ en doe het dan toch. Iets wat spannend is."),
+ t("Doe iets sexy met je tong... zonder iemand of iets aan te raken."),
+ t("Stuur me een sexy foto van iets onverwachts (hals, sleutelbeen, rug).",["public"]),
+ t("Fluister drie verboden woorden in mijn oor – langzaam en met natte lippen."),
+ t("Rollenspel: ‘Verleid me alsof ik een vreemde ben die je NU moet hebben.’",["public"]),
+ t("Laat mij kiezen: jij streelt jezelf of ik je tong. Je mag maar één keer kiezen."),
+ t("Zet erotisch muziek op en dans met je rug naar mij... tot ik het niet meer hou.",["public"]),
+ t("Stuur me morgen nog een pikante opdracht via sms – zonder uitleg. Laat me wachten.")
+];
+
+const DECKS = {
+  "Spannend": { truth: SP_TR, dare: SP_DR },
+  "Kinky": { truth: K_TR, dare: K_DR },
+  "Ultra": { truth: U_TR, dare: U_DR }
+};
+
+// --- STATE ---
+let state = {
+  level: "Kinky",
+  mode: "truth",
+  allowPublic: true,
+  hideUltra: false,
+  timer: 60,
+  running: false,
+  remaining: 60,
+  discreet: false
+};
+
+// --- HELPERS ---
+function pickRandom(arr){
+  if (!arr || !arr.length) return null;
+  const idx = Math.floor(Math.random() * arr.length);
+  return arr[idx];
+}
+function updateTimerBadge(){
+  document.getElementById('timerBadge').textContent = (state.running? state.remaining : state.timer) + "s";
+}
+function renderOptions(){
+  // level visibility vs hideUltra
+  const levelSel = document.getElementById('level');
+  for (let i = 0; i < levelSel.options.length; i++){
+    const opt = levelSel.options[i];
+    if (opt.text === "Ultra") {
+      opt.className = state.hideUltra ? "hidden" : "";
+      if (state.hideUltra && state.level === "Ultra"){
+        state.level = "Kinky";
+        levelSel.value = "Kinky";
+      }
+    }
+  }
+  document.getElementById('publicBadge').className = state.allowPublic ? "badge" : "badge hidden";
+}
+function drawCard(){
+  const source = DECKS[state.level][state.mode];
+  const pool = state.allowPublic ? source : source.filter(x => !(x.tags||[]).includes("public"));
+  const item = pickRandom(pool) || { text: "Geen kaart in deze selectie." };
+  const el = document.getElementById('prompt');
+  el.textContent = item.text;
+  el.className = "prompt" + (state.discreet ? " discreet" : "");
+  const tags = document.getElementById('tags');
+  tags.innerHTML = "";
+  if ((item.tags||[]).includes("public")){
+    const b = document.createElement('span');
+    b.className = "badge";
+    b.textContent = "Openbare spanning";
+    tags.appendChild(b);
+  }
+}
+function copyCurrent(){
+  const text = document.getElementById('prompt').textContent;
+  navigator.clipboard?.writeText(text).catch(()=>{});
+}
+
+// --- TIMER ---
+let timerId = null;
+function startTimer(){
+  if (state.running) return;
+  state.running = true;
+  state.remaining = state.timer;
+  updateTimerBadge();
+  timerId = setInterval(() => {
+    state.remaining -= 1;
+    updateTimerBadge();
+    if (state.remaining <= 0){
+      clearInterval(timerId);
+      state.running = false;
+      navigator.vibrate?.(80);
+    }
+  }, 1000);
+}
+function stopTimer(){
+  state.running = false;
+  clearInterval(timerId);
+  updateTimerBadge();
+}
+
+// --- EVENTS ---
+document.getElementById('truthBtn').addEventListener('click', () => {
+  state.mode = "truth";
+  document.getElementById('truthBtn').setAttribute('aria-pressed', 'true');
+  document.getElementById('dareBtn').setAttribute('aria-pressed', 'false');
+  drawCard();
+});
+document.getElementById('dareBtn').addEventListener('click', () => {
+  state.mode = "dare";
+  document.getElementById('truthBtn').setAttribute('aria-pressed', 'false');
+  document.getElementById('dareBtn').setAttribute('aria-pressed', 'true');
+  drawCard();
+});
+document.getElementById('level').addEventListener('change', (e) => {
+  state.level = e.target.value;
+  drawCard();
+});
+document.getElementById('allowPublic').addEventListener('change', (e) => {
+  state.allowPublic = e.target.checked;
+  renderOptions(); drawCard();
+});
+document.getElementById('hideUltra').addEventListener('change', (e) => {
+  state.hideUltra = e.target.checked;
+  renderOptions();
+});
+document.getElementById('nextBtn').addEventListener('click', drawCard);
+document.getElementById('copyBtn').addEventListener('click', copyCurrent);
+document.getElementById('timerSet').addEventListener('change', (e) => {
+  state.timer = parseInt(e.target.value,10) || 60;
+  state.remaining = state.timer;
+  updateTimerBadge();
+});
+document.getElementById('timerStart').addEventListener('click', startTimer);
+document.getElementById('timerStop').addEventListener('click', stopTimer);
+document.getElementById('discreetBtn').addEventListener('click', () => {
+  state.discreet = !state.discreet;
+  drawCard();
+});
+
+// initial
+renderOptions();
+drawCard();
+updateTimerBadge();
+</script>
+</body>
+</html>
